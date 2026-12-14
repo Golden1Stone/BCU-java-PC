@@ -66,7 +66,6 @@ publishing {
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    options.release = 8
 }
 
 tasks.withType<Javadoc> {
@@ -75,4 +74,8 @@ tasks.withType<Javadoc> {
 
 kotlin {
     jvmToolchain(8)
+}
+
+tasks.withType<Copy> {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
