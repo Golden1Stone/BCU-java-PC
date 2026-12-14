@@ -5,6 +5,7 @@ import common.pack.Context.ErrType;
 import common.pack.Identifier;
 import common.pack.IndexContainer;
 import common.util.Data;
+import common.util.anim.AnimCE;
 import common.util.lang.Editors;
 import common.util.lang.Editors.EditControl;
 import common.util.lang.Editors.Editor;
@@ -22,6 +23,7 @@ import utilpc.UtilPC;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusEvent;
+import java.util.Vector;
 import java.util.function.Consumer;
 
 public abstract class SwingEditor extends Editor {
@@ -256,14 +258,29 @@ public abstract class SwingEditor extends Editor {
 	}
 
 	public static class EnumEditor extends SwingEditor {
-		public final JBTN input;
+		public final JComboBox<Enum<?>> input;
 		public final LocaleCenter.Binder binder;
+		private boolean changing = false;
 
 		public EnumEditor(EditorGroup eg, Editors.EdiField field, String f, boolean edit) {
 			super(eg, field, f, edit);
 			binder = ProcLang.get().get(par.proc).get(name);
-			input = new JBTN(binder);
-			input.setLnr(this::edit);
+			input = new JComboBox<>();
+			input.setToolTipText(binder.getToolTipValue());
+
+			Object[] constants = field.getType().getEnumConstants();
+			if (constants != null) {
+				for (Object c : constants) {
+					input.addItem((Enum<?>) c);
+				}
+			}
+
+			input.addActionListener(e -> {
+				if (!changing && field.obj != null) {
+					field.set(input.getSelectedItem());
+					update();
+				}
+			});
 		}
 
 		@Override
@@ -292,19 +309,11 @@ public abstract class SwingEditor extends Editor {
 			Object obj = field.get();
 			binder.setNameValue(binder.getNameValue().split(":")[0] + ": " + (obj != null ? ((Enum<?>) obj).ordinal() : "?"));
 
-			input.setEnabled(edit && field.obj != null);
-			input.getLSC().update();
-		}
+			changing = true;
+			input.setSelectedItem(obj);
+			changing = false;
 
-		private void edit(ActionEvent fe) {
-			Object obj = field.get();
-			if (obj != null) {
-				Enum<?> val = (Enum<?>) obj;
-				Enum<?>[] enums = val.getDeclaringClass().getEnumConstants();
-				Enum<?> ans = enums[(val.ordinal() + 1) % enums.length];
-				field.set(ans);
-			}
-			update();
+			input.setEnabled(edit && field.obj != null);
 		}
 	}
 
