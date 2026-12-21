@@ -1165,7 +1165,24 @@ public interface BattleBox {
 
 		private void drawTop(FakeGraphics g) {
 			int w = box.getWidth();
-			SymCoord sym = setSym(g, 1, w-aux.num[0][0].getImg().getHeight() * 0.2f, aux.num[0][0].getImg().getHeight() * 0.2f, 1);
+			SymCoord sym = setSym(g, 1, w, 0, 1);
+			float startY = sym.y, startX = sym.x + 20;
+
+			for (int i = sb.moneyup.size() - 1; i >= 0; i--) {
+				int[] pop = sb.moneyup.get(i);
+				int amount = pop[0];
+				pop[3] += (int) ((55 - pop[3]) * 0.2f);
+
+				sym.x = startX - pop[1] - 150;
+				sym.y = startY + pop[3];
+				Res.getMoneyUp(amount, sym);
+
+				pop[2]++;
+				if (pop[2] >= 60) {
+					sb.moneyup.remove(i);
+				}
+			}
+			sym = setSym(g, 1, w-aux.num[0][0].getImg().getHeight() * 0.2f, aux.num[0][0].getImg().getHeight() * 0.2f, 1);
 			P p = Res.getMoney(sb.getMoney(), sb.getMaxMoney(), sym);
 			int ih = (int) p.y + (int) (aux.num[0][0].getImg().getHeight()*0.3);
 			int n = 0;
